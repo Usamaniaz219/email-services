@@ -26,8 +26,11 @@ Several independent layers, so one mistake can't get through:
 2. **Practice server.** `.mcp.json` defaults `RESEND_BASE_URL` to a local Resend emulator, so nothing leaves the machine unless that's deliberately overridden.
 3. **Send guard hook.** Before any Resend tool runs, [`send-guard.mjs`](.claude/hooks/send-guard.mjs):
    - always blocks broadcast, automation and inbox-send tools, which can reach many people at once
-   - for `send-email` and `send-batch-emails`, allows only `@resend.dev` test addresses and your own address from `MY_EMAIL`, checking `to`, `cc` and `bcc`
-   - blocks everything if `MY_EMAIL` isn't set
+   - for `send-email` and `send-batch-emails`, finds every `to`, `cc` and `bcc` anywhere in the request (including each email in a batch), splits comma- or semicolon-separated lists, and allows only `@resend.dev` test addresses and your own address from `MY_EMAIL`, compared case-insensitively
+   - rejects display-name forms like `Name <a@b.com>`, requests with no recipients, and sends when `MY_EMAIL` isn't set
+   - **fails closed:** any unexpected error blocks the call, because Claude Code only treats exit code 2 as "block"
+
+   Its 19 test cases run with `bash .claude/hooks/test-send-guard.sh`.
 
 ## Run it
 
